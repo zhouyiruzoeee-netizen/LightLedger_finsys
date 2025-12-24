@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lightledger.mapper.BillMapper">
+    
+    <!-- 查询账单列表（带供应商名称） -->
+    <select id="selectListWithVendorName" resultType="com.lightledger.entity.Bill">
+        SELECT 
+            b.id,
+            b.bill_no,
+            b.vendor_id,
+            b.due_date,
+            b.total_amount,
+            b.paid_amount,
+            b.unpaid_amount,
+            b.status,
+            b.created_at,
+            b.created_by,
+            b.updated_at,
+            b.updated_by,
+            v.name AS vendor_name
+        FROM bills b
+        LEFT JOIN vendors v ON v.id = b.vendor_id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND b.bill_no LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                AND b.status = #{status}
+            </if>
+        </where>
+        ORDER BY b.created_at DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+    
+    <!-- 统计账单数量 -->
+    <select id="countByQuery" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM bills b
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND b.bill_no LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                AND b.status = #{status}
+            </if>
+        </where>
+    </select>
+</mapper>
+

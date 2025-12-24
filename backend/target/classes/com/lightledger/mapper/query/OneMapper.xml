@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lightledger.mapper.InvoiceMapper">
+
+    <select id="selectListWithCustomerName" resultType="com.lightledger.entity.Invoice">
+        SELECT
+                i.id,
+                i.invoice_no,
+                i.customer_id,
+                i.invoice_date,
+                i.due_date,
+                i.total_amount,
+                i.paid_amount,
+                i.unpaid_amount,
+                i.status,
+                i.created_at,
+                i.created_by,
+                i.updated_at,
+                i.updated_by,
+                c.name AS customer_name
+            FROM invoices i
+            LEFT JOIN customers c ON c.id = i.customer_id
+            WHERE 1=1
+                <if test="keyword != null and keyword != ''">
+                    AND i.invoice_no LIKE CONCAT('%', #{keyword}, '%')
+                </if>
+                <if test="status != null and status != ''">
+                    AND i.status = #{status}
+                </if>
+            ORDER BY i.created_at DESC
+            LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countByQuery" resultType="java.lang.Long">
+        SELECT COUNT(*)
+            FROM invoices i
+            WHERE 1=1
+                <if test="keyword != null and keyword != ''">
+                    AND i.invoice_no LIKE CONCAT('%', #{keyword}, '%')
+                </if>
+                <if test="status != null and status != ''">
+                    AND i.status = #{status}
+                </if>
+    </select>
+</mapper>
